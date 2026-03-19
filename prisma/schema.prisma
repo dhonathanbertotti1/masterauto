@@ -1,0 +1,145 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// USER / AUTH
+// ─────────────────────────────────────────────
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+// ─────────────────────────────────────────────
+// CONTACTS
+// ─────────────────────────────────────────────
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String   @unique  // E.164 format: 5511999999999
+  tags      String[] @default([])
+  active    Boolean  @default(true)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campaignContacts CampaignContact[]
+  messageLogs      MessageLog[]
+
+  @@index([phone])
+  @@index([active])
+  @@map("contacts")
+}
+
+// ─────────────────────────────────────────────
+// CAMPAIGNS
+// ─────────────────────────────────────────────
+model Campaign {
+  id              String         @id @default(uuid())
+  name            String
+  message         String
+  intervalSeconds Int            @default(30)  // seconds between messages
+  status          CampaignStatus @default(DRAFT)
+  scheduledAt     DateTime?
+  startedAt       DateTime?
+  pausedAt        DateTime?
+  finishedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  campaignContacts CampaignContact[]
+
+  @@map("campaigns")
+}
+
+enum CampaignStatus {
+  DRAFT
+  RUNNING
+  PAUSED
+  FINISHED
+  CANCELLED
+}
+
+model CampaignContact {
+  id         String              @id @default(uuid())
+  campaign   Campaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId String
+  contact    Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  contactId  String
+  status     CampaignContactStatus @default(PENDING)
+  sentAt     DateTime?
+  error      String?
+  createdAt  DateTime            @default(now())
+
+  @@unique([campaignId, contactId])
+  @@index([status])
+  @@map("campaign_contacts")
+}
+
+enum CampaignContactStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+// ─────────────────────────────────────────────
+// MESSAGE LOGS
+// ─────────────────────────────────────────────
+model MessageLog {
+  id         String     @id @default(uuid())
+  contact    Contact?   @relation(fields: [contactId], references: [id])
+  contactId  String?
+  phone      String     // always store the raw number
+  message    String
+  status     LogStatus  @default(PENDING)
+  error      String?
+  wamid      String?    // WhatsApp message ID returned
+  sentAt     DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([phone])
+  @@index([status])
+  @@index([createdAt])
+  @@map("message_logs")
+}
+
+enum LogStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// ─────────────────────────────────────────────
+// SETTINGS (key-value store)
+// ─────────────────────────────────────────────
+model Settings {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
