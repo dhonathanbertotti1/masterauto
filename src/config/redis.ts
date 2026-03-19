@@ -11,4 +11,4 @@ export const redisConnection = new IORedis({
 });
 
 redisConnection.on('connect', () => logger.info('✅ Redis connected'));
-redisConnection.on('error', (err) => logger.error('Redis error', { err: err.message }));
+redisConnection.on('error', (err: Error) => logger.error('Redis error', { err: err.message }));

@@ -88,7 +88,7 @@ class WhatsAppService {
   private registerEvents(): void {
     if (!this.client) return;
 
-    this.client.on('qr', async (qr) => {
+    this.client.on('qr', async (qr: string) => {
       this._status = 'QR_READY';
       this._qrString = qr;
       this._isInitializing = false;
@@ -114,13 +114,13 @@ class WhatsAppService {
       logger.info('WhatsApp client authenticated');
     });
 
-    this.client.on('auth_failure', (msg) => {
+    this.client.on('auth_failure', (msg: string) => {
       this._status = 'AUTH_FAILURE';
       this._isInitializing = false;
       logger.error('WhatsApp auth failure', { msg });
     });
 
-    this.client.on('disconnected', async (reason) => {
+    this.client.on('disconnected', async (reason: string) => {
       this._status = 'DISCONNECTED';
       this._isInitializing = false;
       logger.warn('WhatsApp client disconnected', { reason });

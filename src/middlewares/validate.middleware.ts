@@ -19,7 +19,7 @@ export function validate(schema: AnyZodObject) {
         res.status(422).json({
           success: false,
           message: 'Dados inválidos',
-          errors: err.errors.map((e) => ({
+          errors: err.errors.map((e: { path: (string | number)[]; message: string }) => ({
             field: e.path.join('.'),
             message: e.message,
           })),

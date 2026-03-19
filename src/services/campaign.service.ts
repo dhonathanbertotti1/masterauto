@@ -17,7 +17,7 @@ export interface AddContactsToCampaignDto {
 }
 
 // Track running campaign timers: campaignId -> timer reference
-const runningCampaigns = new Map<string, NodeJS.Timeout | null>();
+const runningCampaigns = new Map<string, ReturnType<typeof setTimeout> | null>();
 
 // ─────────────────────────────────────────────
 // CRUD
@@ -86,7 +86,7 @@ export async function addContactsToCampaign(
       where: { tags: { hasSome: dto.tags }, active: true },
       select: { id: true },
     });
-    tagContacts.forEach((c) => contactIds.add(c.id));
+    tagContacts.forEach((c: { id: string }) => contactIds.add(c.id));
   }
 
   if (contactIds.size === 0) {

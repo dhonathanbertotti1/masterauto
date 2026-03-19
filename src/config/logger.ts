@@ -7,7 +7,7 @@ const devFormat = combine(
   errors({ stack: true }),
   timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   colorize(),
-  printf(({ level, message, timestamp, stack, ...meta }) => {
+  printf(({ level, message, timestamp, stack, ...meta }: Record<string, unknown>) => {
     const extra = Object.keys(meta).length ? ` ${JSON.stringify(meta)}` : '';
     return `[${timestamp}] ${level}: ${stack || message}${extra}`;
   }),

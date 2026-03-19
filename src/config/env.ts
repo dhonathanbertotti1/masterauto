@@ -21,7 +21,7 @@ const envSchema = z.object({
   WA_HEADLESS: z
     .string()
     .default('true')
-    .transform((v) => v === 'true'),
+    .transform((v: string) => v === 'true'),
 
   MAX_MESSAGES_PER_HOUR: z.string().default('60').transform(Number),
   DEFAULT_SEND_INTERVAL_SECONDS: z.string().default('30').transform(Number),

@@ -6,19 +6,25 @@ declare global {
   var __prisma: PrismaClient | undefined;
 }
 
+const logLevels =
+  process.env['NODE_ENV'] === 'production'
+    ? (['error', 'warn'] as const)
+    : (['query', 'error', 'warn'] as const);
+
 export const prisma =
   global.__prisma ||
   new PrismaClient({
-    log: [
-      { emit: 'event', level: 'query' },
-      { emit: 'event', level: 'error' },
-      { emit: 'event', level: 'warn' },
-    ],
+    log: logLevels.map((level) => ({ emit: 'stdout' as const, level })),
+    errorFormat: 'pretty',
   });
 
-if (process.env.NODE_ENV !== 'production') {
+if (process.env['NODE_ENV'] !== 'production') {
   global.__prisma = prisma;
 }
 
-prisma.$on('error', (e) => logger.error('Prisma error', { message: e.message }));
-prisma.$on('warn', (e) => logger.warn('Prisma warning', { message: e.message }));
+// Log Prisma client connection errors via process-level handler
+process.on('unhandledRejection', (reason) => {
+  if (reason instanceof Error && reason.message.includes('prisma')) {
+    logger.error('Prisma unhandled error', { message: reason.message });
+  }
+});

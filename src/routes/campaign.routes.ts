@@ -42,7 +42,7 @@ const addContactsSchema = z.object({
       contactIds: z.array(z.string().uuid()).optional(),
       tags: z.array(z.string()).optional(),
     })
-    .refine((d) => (d.contactIds?.length ?? 0) > 0 || (d.tags?.length ?? 0) > 0, {
+    .refine((d: { contactIds?: string[]; tags?: string[] }) => (d.contactIds?.length ?? 0) > 0 || (d.tags?.length ?? 0) > 0, {
       message: 'Forneça ao menos um contactId ou uma tag',
     }),
   params: z.object({ id: z.string().uuid() }),

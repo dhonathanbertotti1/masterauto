@@ -39,12 +39,12 @@ app.use(express.urlencoded({ extended: true }));
 // Docs
 // ─────────────────────────────────────────────
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { explorer: true }));
-app.get('/docs.json', (_req, res) => res.json(swaggerSpec));
+app.get('/docs.json', (_req: express.Request, res: express.Response) => res.json(swaggerSpec));
 
 // ─────────────────────────────────────────────
 // Health check (no auth required)
 // ─────────────────────────────────────────────
-app.get('/health', async (_req, res) => {
+app.get('/health', async (_req: express.Request, res: express.Response) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     res.json({

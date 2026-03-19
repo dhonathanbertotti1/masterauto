@@ -115,6 +115,6 @@ export async function getAllActiveTags(): Promise<string[]> {
     select: { tags: true },
   });
   const tagSet = new Set<string>();
-  contacts.forEach((c) => c.tags.forEach((t) => tagSet.add(t)));
+  contacts.forEach((c: { tags: string[] }) => c.tags.forEach((t: string) => tagSet.add(t)));
   return Array.from(tagSet).sort();
 }
